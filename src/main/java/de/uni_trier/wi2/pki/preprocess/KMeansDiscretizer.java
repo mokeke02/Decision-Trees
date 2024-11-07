@@ -47,6 +47,17 @@ public class KMeansDiscretizer extends BinningDiscretizer {
      */
     private int findNearestCentroid(double value, double[] centroids) {
 
+        double min = Double.MAX_VALUE;
+        double distance = 0;
+        int nearestIndex = 0;
+        for (int i = 0; i < centroids.length; i++){
+            distance = Math.sqrt(Math.pow(value - centroids[i], 2));
+            if (distance < min){
+                min = distance;
+                nearestIndex = i;
+            }
+        }
+
         return nearestIndex;
     }
 
