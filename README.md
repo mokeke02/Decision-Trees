@@ -1,1 +1,1 @@
-# Praktikum-K-nstliche-Intelligenz
+# Praktikum-Künstliche-Intelligenz
