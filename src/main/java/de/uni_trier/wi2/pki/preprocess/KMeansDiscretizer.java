@@ -1,10 +1,6 @@
 package de.uni_trier.wi2.pki.preprocess;
 
-import java.util.ArrayList;
-import java.util.Arrays;
-import java.util.List;
-import java.util.Optional;
-import java.util.Comparator;
+import java.util.*;
 
 /**
  * Class that holds logic for discretizing values using K-means clustering.
@@ -34,7 +30,22 @@ public class KMeansDiscretizer extends BinningDiscretizer {
      * @return An array of initial centroids.
      */
     private double[] initializeCentroids(double[] values, int numberOfBins) {
+        //Randomisierer intialisieren
+        Random random = new Random();
+        // Array für Centroide erstellen
+        double[] centroids= new double[numberOfBins];
+        // Für den Fall, dass ein Indize doppelt vorkommt wird für jeden Value ein Boolean auf false initialisiert
+        boolean[] usedIndices = new boolean[values.length];
 
+        for ( int i =0; i < numberOfBins; i++){
+            int randomIndex = random.nextInt(values.length); // generiert eine random Zahl zwischen 0 und der Länge von values-1
+            if (!usedIndices[randomIndex]){ //prüft ob der Index schon verwendet wurde
+                centroids[i]= values[randomIndex];
+                usedIndices[randomIndex]= true;
+
+            }
+
+        }
         return centroids;
     }
 
@@ -70,6 +81,26 @@ public class KMeansDiscretizer extends BinningDiscretizer {
      * @return The recalculated centroids.
      */
     private double[] calculateNewCentroids(double[] values, int[] clusters, int numberOfBins) {
+        double[] centroids= new double[numberOfBins];
+
+
+        for (int i= 0; i < numberOfBins; i++){
+            int clusterCounter = 0;
+            double clusterSum = 0;
+            for (int j=0; j < clusters.length; j++){
+                if (clusters[j] == i){
+                    clusterCounter++;
+                    clusterSum= clusterSum + values[j];
+                }
+            }
+
+            if (clusterCounter > 0) {
+                centroids[i] = (1.0 / clusterCounter) * clusterSum;
+            } else {
+                centroids[i] = 0; // Zentroid auf 0 setzen, wenn das Cluster leer ist
+            }
+        }
+
 
         return centroids;
     }
