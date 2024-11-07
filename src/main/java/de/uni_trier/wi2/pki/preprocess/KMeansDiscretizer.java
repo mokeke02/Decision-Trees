@@ -16,7 +16,40 @@ public class KMeansDiscretizer extends BinningDiscretizer {
      * @return the list of discretized examples.
      */
     public List<Object[]> discretize(int numberOfBins, List<Object[]> examples, int attributeId) {
+        double[] values = new double[examples.size()];
+        for (int i=0; i < examples.size(); i++){
+            values[i] = (double) examples.get(i)[attributeId];
+        }
+        // Zentroiden initialisieren
+        double[] centroids = initializeCentroids(values, numberOfBins);
+        //Cluster Array bilden
+        int[] clusters = new int[values.length];
+        boolean centroidsChanged = true;
 
+        while (centroidsChanged) {
+            centroidsChanged = false;
+
+            // 3.1 Weise jedem Wert das nächstgelegene Cluster zu
+            for (int i = 0; i < values.length; i++) {
+                int nearestCentroid = findNearestCentroid(values[i], centroids);
+                if (clusters[i] != nearestCentroid) {
+                    clusters[i] = nearestCentroid;
+                    centroidsChanged = true;
+                }
+            }
+
+            // 3.2 Berechne die neuen Zentroiden basierend auf den aktuellen Clusterzuweisungen
+            centroids = calculateNewCentroids(values, clusters, numberOfBins);
+        }
+
+
+        // 4. Erstelle die diskretisierten Beispiele
+        List<Object[]> result = new ArrayList<>();
+        for (int i = 0; i < examples.size(); i++) {
+            Object[] example = examples.get(i).clone(); // Kopie des Beispiels erstellen
+            example[attributeId] = clusters[i]; // Ersetze den Attributwert durch die Cluster-ID
+            result.add(example);
+        }
 
         return result;
     }
