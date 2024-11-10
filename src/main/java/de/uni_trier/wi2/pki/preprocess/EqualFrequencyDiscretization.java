@@ -16,57 +16,60 @@ public class EqualFrequencyDiscretization extends BinningDiscretizer {
      * @return the list of discretized examples.
      */
     public List<Object[]> discretize(int numberOfBins, List<Object[]> examples, int attributeId) {
+
         List<Object[]> result = new ArrayList<>();
-        // zuerst müssen min und max berechnet werden
+
+        // Step 1: Determine the minimum and maximum values for the specified attribute
         double min = Double.MAX_VALUE;
         double max = Double.MIN_VALUE;
+
         for (Object[] example : examples) {
             double value = ((Number) example[attributeId]).doubleValue();
             if (value < min) min = value;
             if (value > max) max = value;
         }
 
-        List<Double> attributeValues = new ArrayList<>(); // Liste zum Speichern der Werte der Attribut-Spalte
-
+        // Step 2: Extract and sort all values of the specified attribute
+        List<Double> attributeValues = new ArrayList<>();
         for (Object[] example : examples) {
-            // Extrahiere den Wert der gewünschten Spalte, konvertiere ihn zu Double und füge ihn zur Liste hinzu
             attributeValues.add(((Number) example[attributeId]).doubleValue());
         }
         Collections.sort(attributeValues);
 
+        // Calculate bin size based on the total number of values and requested number of bins
         int binSize = attributeValues.size() / numberOfBins;
 
-        int binIndex = 0; // Startet mit dem ersten Bin
-        int currentCount = 0;
+        int binIndex = 0; // Initialize to first bin
+        int currentCount = 0; // Track number of values assigned to the current bin
 
-
+        // Step 3: Iterate over sorted attribute values, assigning them to bins
         for (int i = 0; i < attributeValues.size(); i++) {
             double value = attributeValues.get(i);
 
-            // Falls wir binSize Werte in diesem Bin haben, wechseln wir zum nächsten Bin
+            // Move to the next bin once binSize values have been assigned to the current bin
             if (currentCount >= binSize && binIndex < numberOfBins - 1) {
                 binIndex++;
-                currentCount = 0; // Zähler für den neuen Bin zurücksetzen
+                currentCount = 0; // Reset count for the new bin
             }
 
-            // Finde das entsprechende `example` mit dem Wert `value`
+            // Find and clone the original example with the current value
             for (Object[] example : examples) {
                 double exampleValue = ((Number) example[attributeId]).doubleValue();
                 if (exampleValue == value) {
-                    // Klone das `example`
+                    // Clone the example to avoid modifying the original
                     Object[] clonedExample = example.clone();
 
-                    // Weisen Sie den `binIndex` im geklonten `example` an der Position `attributeId` zu
+                    // Assign the current bin index to the attribute in the cloned example
                     clonedExample[attributeId] = binIndex;
 
-                    // Fügen Sie das geklonte und modifizierte `example` zur Ausgabe-Liste hinzu
+                    // Add the modified example to the result list
                     result.add(clonedExample);
 
-                    break; // Nach dem Hinzufügen zur Liste die innere Schleife beenden
+                    break; // Stop searching for this value once added
                 }
             }
 
-            currentCount++; // Zähler für die Anzahl der Werte im aktuellen Bin erhöhen
+            currentCount++; // Increment count for values in the current bin
         }
 
         return result;

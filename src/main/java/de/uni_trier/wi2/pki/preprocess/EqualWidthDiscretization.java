@@ -23,7 +23,7 @@ public class EqualWidthDiscretization extends BinningDiscretizer {
 
         List<Object[]> outputList = new ArrayList<>();
 
-        // Step 1: Find the minimum and maximum values for the attribute to determine the range
+        // Step 1: Find the minimum and maximum values for the specified attribute
         double min = Double.MAX_VALUE;
         double max = Double.MIN_VALUE;
 
@@ -33,31 +33,36 @@ public class EqualWidthDiscretization extends BinningDiscretizer {
             if (value > max) max = value;
         }
 
-        // Step 2: Calculate the width of each bin
+        // Step 2: Calculate the width of each bin based on the range and number of bins
         double binWidth = (max - min) / numberOfBins;
 
-
-        // Step 3: Discretize each example's attribute based on the bin ranges
+        // Step 3: Assign each example's attribute value to a bin
         for (Object[] example : examples) {
 
-            // Clone to avoid modifying the original
+            // Clone the example to avoid modifying the original data
             Object[] discretizedExample = example.clone();
 
+            // Get the attribute value for binning
             double value = ((Number) example[attributeId]).doubleValue();
 
             // Calculate the bin index for this value
             int binIndex = (int) ((value - min) / binWidth);
+
+            // Handle edge case where value == max to avoid an out-of-range index
             if (binIndex == numberOfBins) {
-                // Handle edge case where value == max
                 binIndex = numberOfBins - 1;
             }
 
-            // Replace the original attribute value with the bin index
+            // Replace the original attribute value with the calculated bin index
             discretizedExample[attributeId] = binIndex;
+
+            // Add the discretized example to the output list
             outputList.add(discretizedExample);
         }
 
+        // Return the list of discretized examples
         return outputList;
     }
+
 
 }
