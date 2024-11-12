@@ -21,7 +21,7 @@ public class EqualWidthDiscretization extends BinningDiscretizer {
      */
     public List<Object[]> discretize(int numberOfBins, List<Object[]> examples, int attributeId) {
 
-        List<Object[]> outputList = new ArrayList<>();
+        List<Object[]> result = new ArrayList<>();
 
         // Step 1: Find the minimum and maximum values for the specified attribute
         double min = Double.MAX_VALUE;
@@ -57,11 +57,11 @@ public class EqualWidthDiscretization extends BinningDiscretizer {
             discretizedExample[attributeId] = binIndex;
 
             // Add the discretized example to the output list
-            outputList.add(discretizedExample);
+            result.add(discretizedExample);
         }
 
         // Return the list of discretized examples
-        return outputList;
+        return result;
     }
 
 

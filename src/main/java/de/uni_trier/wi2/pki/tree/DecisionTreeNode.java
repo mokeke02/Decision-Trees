@@ -24,7 +24,7 @@ public class DecisionTreeNode {
         splits = new HashMap<>();
     }
 
-    // TODO: Nicht im Baum zwischenspeichern
+    // TODO: Nicht im Baum zwischenspeichern /* erstmal ignorieren */
     private Collection<Object[]> elements;
 
     /**

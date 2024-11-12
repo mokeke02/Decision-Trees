@@ -43,6 +43,19 @@ public class EntropyUtils {
      */
     public static double calculateEntropy(long[] counts) {
 
+        double entropy = 0.0;
+        long sum = 0;
+
+        // Calcuate the total sum of all counts
+        for (long count : counts) {
+            sum += count;
+        }
+
+        // Calculate the entropy
+        for (long count : counts){
+            double probability = (double) count / sum;
+            entropy -= probability * (Math.log(probability) / Math.log(2));
+        }
 
         return entropy;
     }
@@ -58,6 +71,32 @@ public class EntropyUtils {
      */
     public static double calculateRestEntropyForAttribute(int attributeIndex, Collection<Object[]> matrix, int labelIndex) {
 
+        double restEntropy=0;
+        long countE=matrix.size();
+        Map<Object, Long> labelCounts = new HashMap<>();
+
+        // Step 1: Filter rows by attribute value and count class labels
+        for (Object[] row : matrix) {
+            Object label = row[attributeIndex];
+            labelCounts.put(label, labelCounts.getOrDefault(label, 0L) + 1);
+        }
+
+        // Schritt 2: Durchlaufe die HashMap und berechne die Formel für jedes Schlüssel-Wert-Paar
+        for (Map.Entry<Object, Long> entry : labelCounts.entrySet()) {
+            Object attributeValue = entry.getKey(); // Schlüssel (z.B. "groß" oder "klein")
+            long countEi = entry.getValue();        // Wert |E_i| (z.B. Anzahl der "groß" Einträge)
+
+            // Berechne |E_i| / |E|
+            double probabilityEi = (double) countEi / countE;
+
+            // Berechne die Entropie H(E_i) für den aktuellen Attributwert
+            double entropyEi = calculateEntropyForAttributeValue(attributeIndex, matrix, attributeValue, labelIndex);
+
+            // Berechne den Beitrag zur Restentropie und addiere ihn zu restEntropy
+            restEntropy += probabilityEi * entropyEi;
+        }
+
+        // Calculate and return the rest entropy
         return restEntropy;
     }
 
@@ -73,8 +112,26 @@ public class EntropyUtils {
      */
     public static double calculateEntropyForAttributeValue(int attributeIndex, Collection<Object[]> matrix, Object value, int labelIndex) {
 
+        // Initialize a map to count occurences of each label class for the given attribute value
+        Map<Object, Long> labelCounts = new HashMap<>();
+
+        // Step 1: Filter rows by attribute value and count class labels
+        for (Object[] row : matrix) {
+            if (row[attributeIndex].equals(value)) {
+                Object label = row[labelIndex];
+                labelCounts.put(label, labelCounts.getOrDefault(label, 0L) + 1);
+            }
+        }
+
+        // Directly convert labelCounts to a long array
+        long[] counts = new long[labelCounts.size()];
+        int i = 0;
+        for (Long count : labelCounts.values()) {
+            counts[i++] = count;
+        }
+
+        // Calculate and return the entropy
         return calculateEntropy(counts);
     }
-
 
 }
