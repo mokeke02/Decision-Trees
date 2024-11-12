@@ -19,7 +19,13 @@ public class EntropyUtils {
      * @return the information gain for each attribute
      */
     public static List<Double> calcInformationGain(Collection<Object[]> matrix, int labelIndex) {
+        List<Double> informationGain = new ArrayList<>();
 
+        for (int i = 0; i < matrix.size(); i++) {
+            informationGain.add(calcInformationGainForAttribute(i,matrix,labelIndex));
+        }
+
+        return  informationGain;
     }
 
     /**
@@ -32,6 +38,24 @@ public class EntropyUtils {
      * @return the information gain for a single attribute
      */
     public static double calcInformationGainForAttribute(int attributeIndex, Collection<Object[]> matrix, int labelIndex) {
+
+        Map<Object, Long> labelCounts = new HashMap<>();
+
+        // Step 1: Filter rows by attribute value and count class labels
+        for (Object[] row : matrix) {
+                Object label = row[labelIndex];
+                labelCounts.put(label, labelCounts.getOrDefault(label, 0L) + 1);
+        }
+        // Directly convert labelCounts to a long array
+        long[] counts = new long[labelCounts.size()];
+        int i = 0;
+        for (Long count : labelCounts.values()) {
+            counts[i++] = count;
+        }
+        double EntropieH = calculateEntropy(counts);
+        double restEntropieA = calculateRestEntropyForAttribute(attributeIndex, matrix, labelIndex);
+        // return Information Gain for attribute
+        return EntropieH - restEntropieA;
 
     }
 
