@@ -8,8 +8,6 @@ import java.util.*;
 public class EntropyUtils {
 
 
-
-
     /**
      * Calculates the information gain for all attributes
      *
@@ -20,9 +18,12 @@ public class EntropyUtils {
      */
     public static List<Double> calcInformationGain(Collection<Object[]> matrix, int labelIndex) {
         List<Double> informationGain = new ArrayList<>();
+        int length = ((Object[]) matrix.toArray()[0]).length;
 
-        for (int i = 0; i < matrix.size(); i++) {
+        for (int i = 0; i < length; i++) {
+            if (i!=labelIndex){
             informationGain.add(calcInformationGainForAttribute(i,matrix,labelIndex));
+            }
         }
 
         return  informationGain;
