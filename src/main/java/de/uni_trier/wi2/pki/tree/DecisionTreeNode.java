@@ -24,7 +24,7 @@ public class DecisionTreeNode {
         splits = new HashMap<>();
     }
 
-    // TODO: Nicht im Baum zwischenspeichern /* erstmal ignorieren */
+    // TODO: Nicht im Baum zwischenspeichern /* IGNORE COMMENT! */
     private Collection<Object[]> elements;
 
     /**
@@ -61,6 +61,24 @@ public class DecisionTreeNode {
      */
     protected DecisionTreeNode getClassificationNode(Object[] example) {
 
+        // If this is a leaf node, return the current node
+        if (isLeafNode()) {
+            return this;
+        }
+
+        // Get the value of the attribute in the current example for the split condition
+        Object attributeValue = example[attributeIndex];
+
+        // Get the child node for the attribute value from the splits map
+        DecisionTreeNode childNode = splits.get(attributeValue.toString());
+
+        // If no child node is found for the value, return null or handle the case appropriately
+        if (childNode == null) {
+            return null; // or throw an exception, or some default behavior
+        }
+
+        // Recursively call getClassificationNode on the child node to continue the classification process
+        return childNode.getClassificationNode(example);
     }
 
     /**
@@ -106,7 +124,7 @@ public class DecisionTreeNode {
      * @return True, if leaf node.
      */
     public boolean isLeafNode() {
-        return false;
+        return splits.isEmpty();
     }
 
 }
