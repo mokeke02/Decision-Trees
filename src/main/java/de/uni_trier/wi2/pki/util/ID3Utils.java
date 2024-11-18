@@ -35,8 +35,55 @@ public class ID3Utils {
     }
 
     private static DecisionTreeNode createTree(Collection<Object[]> examples, int labelIndex, int maximumDepth, int currentDepth, DecisionTreeNode parent) {
+        // case 1: no examples
+        if (examples.isEmpty()) {
+            String dominantClass = getDominantClass(parent.getElements(), labelIndex);
+            return new DecisionTreeLeafNode(parent, examples, dominantClass);
+        }
+
+        // case 2: all examples with same class
+        Iterator<Object[]> iterator = examples.iterator();
+        String firstLabel = (String) iterator.next()[labelIndex];
+        boolean allSameClass = true;
+
+        //
+        while (iterator.hasNext()) {
+            Object[] example = iterator.next();
+            if (!example[labelIndex].equals(firstLabel)) {
+                allSameClass = false;
+                break; //
+            }
+        }
+
+        if (allSameClass) {
+            return new DecisionTreeLeafNode(parent, examples, firstLabel);
+        }
+
+        // case 3: max depth reached
+        if (maximumDepth != -1 && currentDepth >= maximumDepth) {
+            String dominantClass = getDominantClass(examples, labelIndex);
+            return new DecisionTreeLeafNode(parent, examples, dominantClass);
+        }
+
+        // select best attribute
+        int bestAttribute = selectEfficientAttribute(examples, labelIndex);
 
 
+        // create node for best attribute
+        DecisionTreeNode currentNode = new DecisionTreeNode(parent, examples, bestAttribute);
+
+
+        // split data and create recursive tree
+        Map<Object, Collection<Object[]>> partitions = partitionData(examples, bestAttribute);
+        for (Map.Entry<Object, Collection<Object[]>> entry : partitions.entrySet()) {
+            Object attributeValue = entry.getKey();
+            Collection<Object[]> subset = entry.getValue();
+
+
+            // create subtree recursively and add it
+            DecisionTreeNode childNode = createTree(subset, labelIndex, maximumDepth, currentDepth + 1, currentNode);
+            currentNode.addSplit(attributeValue.toString(), childNode);
+        }
 
         return currentNode;
     }
@@ -49,6 +96,24 @@ public class ID3Utils {
      * @return the index of the attribute to select next.
      */
     public static int selectEfficientAttribute(Collection<Object[]> examples, int labelIndex) {
+        List<Double> informationGain= EntropyUtils.calcInformationGain(examples, labelIndex);
+
+        double max = Double.MIN_VALUE;
+        int index=0;
+        for (int i=0;i<informationGain.size();i++){
+            if (informationGain.get(i) > max) {
+                if (i<labelIndex) {
+                    max = informationGain.get(i);
+                    index = i;
+                }
+                else{
+                    max= informationGain.get(i);
+                    index = i+1;
+                }
+            }
+        }
+
+        return index;
 
     }
 
@@ -59,8 +124,36 @@ public class ID3Utils {
      * @param labelIndex the label index
      * @return the class name of the dominant class.
      */
-    public static String getDominantClass(Collection<Object[]> examples, int labelIndex) {
 
+    public static String getDominantClass(Collection<Object[]> examples, int labelIndex) {
+            // Edge case: if examples is empty, return "Unknown"
+            if (examples.isEmpty()) return "Unknown";
+
+            Map<Object, Integer> labelCounts = new HashMap<>();
+
+            // First loop: Count each label's occurrences
+            for (Object[] example : examples) {
+                Object label = example[labelIndex];
+                labelCounts.put(label, labelCounts.getOrDefault(label, 0) + 1);
+            }
+
+            // Second loop: Find the label with the highest count
+            Object dominantLabel = null;
+            int maxCount = 0;
+
+            for (Map.Entry<Object, Integer> entry : labelCounts.entrySet()) {
+                if (entry.getValue() > maxCount) {
+                    maxCount = entry.getValue();
+                    dominantLabel = entry.getKey();
+                }
+            }
+
+            // Return String "Unknown" incase dominantLabel has not been assigned a String
+            if (dominantLabel == null){
+                return "Unknown";
+            } else {
+                return dominantLabel.toString();
+            }
     }
 
     /**
@@ -73,5 +166,23 @@ public class ID3Utils {
      */
     public static double getClassificationAccuracy(DecisionTree decisionTree, Collection<Object[]> validationExamples, int labelIndex) {
 
+    }
+
+    public static Map<Object, Collection<Object[]>> partitionData(Collection<Object[]> examples, int attributeIndex) {
+        Map<Object, Collection<Object[]>> partitions = new HashMap<>();
+
+        for (Object[] example : examples) {
+            Object attributeValue = example[attributeIndex];
+
+            // Überprüfen, ob der Schlüssel vorhanden ist, und falls nicht, hinzufügen
+            if (!partitions.containsKey(attributeValue)) {
+                partitions.put(attributeValue, new ArrayList<>());
+            }
+
+            // Beispiel zur entsprechenden Liste hinzufügen
+            partitions.get(attributeValue).add(example);
+        }
+
+        return partitions;
     }
 }
