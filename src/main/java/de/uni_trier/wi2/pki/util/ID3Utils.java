@@ -182,7 +182,7 @@ public class ID3Utils {
         }
 
         // Berechne und gebe die Genauigkeit zurück
-        return (double) correctPredictions / validationExamples.size();
+        return (double) correctPredictions / validationExamples.size(); //
     }
 
     public static Map<Object, Collection<Object[]>> partitionData(Collection<Object[]> examples, int attributeIndex) {

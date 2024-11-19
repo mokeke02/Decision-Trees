@@ -91,7 +91,7 @@ public class Main {
                 BinningDiscretizer discretizer = new EqualWidthDiscretization(); // Oder ein anderer Diskretisierer
                 discretizedDataset = discretizer.discretize(numberOfBins, discretizedDataset, attributeIndex);
             }
-        }
+        } //
 
         return discretizedDataset;
     }
