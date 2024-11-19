@@ -1,5 +1,6 @@
 package de.uni_trier.wi2.pki.util;
 
+import de.uni_trier.wi2.pki.postprocess.CrossValidator;
 import de.uni_trier.wi2.pki.tree.DecisionTree;
 import de.uni_trier.wi2.pki.tree.DecisionTreeLeafNode;
 import de.uni_trier.wi2.pki.tree.DecisionTreeNode;
@@ -165,7 +166,23 @@ public class ID3Utils {
      * @return the classification accuracy.
      */
     public static double getClassificationAccuracy(DecisionTree decisionTree, Collection<Object[]> validationExamples, int labelIndex) {
+        int correctPredictions = 0;
 
+        for (Object[] example : validationExamples) {
+            // Hole das tatsächliche Label aus dem Beispiel
+            String actualLabel = (String) example[labelIndex];
+
+            // Lasse das Modell eine Vorhersage für das Beispiel treffen
+            String predictedLabel = decisionTree.predict(example);
+
+            // Überprüfe, ob die Vorhersage korrekt war
+            if (actualLabel.equals(predictedLabel)) {
+                correctPredictions++;
+            }
+        }
+
+        // Berechne und gebe die Genauigkeit zurück
+        return (double) correctPredictions / validationExamples.size();
     }
 
     public static Map<Object, Collection<Object[]>> partitionData(Collection<Object[]> examples, int attributeIndex) {

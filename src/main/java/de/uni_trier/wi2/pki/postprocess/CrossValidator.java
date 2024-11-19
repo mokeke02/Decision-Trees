@@ -33,7 +33,7 @@ public class CrossValidator {
             DecisionTree model = trainFunction.apply(trainingData, labelAttribute);
 
             // Evaluiere das Modell
-            double accuracy = evaluateModel(model, testData, labelAttribute);
+            double accuracy = ID3Utils.getClassificationAccuracy(model, testData, labelAttribute);
             if (accuracy > accuracyBestModel) {
                 accuracyBestModel = accuracy;
                 bestModel = model;
@@ -72,25 +72,7 @@ public class CrossValidator {
         return trainingData;
     }
 
-    public static double evaluateModel(DecisionTree model, List<Object[]> testData, int labelIndex) {
-        int correctPredictions = 0;
 
-        for (Object[] example : testData) {
-            // Hole das tatsächliche Label aus dem Beispiel
-            String actualLabel = (String) example[labelIndex];
-
-            // Lasse das Modell eine Vorhersage für das Beispiel treffen
-            String predictedLabel = model.predict(example);
-
-            // Überprüfe, ob die Vorhersage korrekt war
-            if (actualLabel.equals(predictedLabel)) {
-                correctPredictions++;
-            }
-        }
-
-        // Berechne und gebe die Genauigkeit zurück
-        return (double) correctPredictions / testData.size();
-    }
 
 
 }

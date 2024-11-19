@@ -46,6 +46,54 @@ public class Main {
         attrIsContinuous.add(10, false);
 
         // Train model, evaluate model, write XML, ...
+
+
+
+        // 2. Konvertiere in Object[]-Format
+        List<Object[]> parsedDataset = new ArrayList<>();
+        for (String[] line : Objects.requireNonNull(parsedLines)) {
+            parsedDataset.add(line);
+        }
+
+        // 3. Daten vorbereiten (optional diskretisieren)
+        List<Object[]> dataset = preprocessDataset(parsedDataset, attrIsContinuous, 5);
+
+        // 4. Entscheidungsbaum trainieren
+        DecisionTree decisionTree = ID3Utils.createTree(dataset, LABEL_ATTR_INDEX);
+
+        // 5. Cross-Validation durchführen
+        DecisionTree bestModel = CrossValidator.performCrossValidation(
+                dataset,
+                LABEL_ATTR_INDEX,
+                (data, labelIndex) -> ID3Utils.createTree(data, labelIndex),
+                5
+        );
+
+        // 6. Entscheidungsbaum speichern
+        try {
+            XMLWriter.writeTreeToXML(bestModel, "decision_tree.xml");
+        } catch (IOException e) {
+            e.printStackTrace();
+        }
+
+        System.out.println("Decision Tree successfully trained and saved.");
+    }
+
+    public static List<Object[]> preprocessDataset(List<Object[]> dataset, List<Boolean> attrIsContinuous, int numberOfBins) {
+        // Erstelle eine neue Liste, die den diskretisierten Datensatz speichern wird
+        List<Object[]> discretizedDataset = new ArrayList<>(dataset);
+
+        // Iteriere über alle Attribute
+        for (int attributeIndex = 0; attributeIndex < attrIsContinuous.size(); attributeIndex++) {
+            // Prüfe, ob das aktuelle Attribut kontinuierlich ist
+            if (attrIsContinuous.get(attributeIndex)) {
+                // Diskretisiere das Attribut
+                BinningDiscretizer discretizer = new EqualWidthDiscretization(); // Oder ein anderer Diskretisierer
+                discretizedDataset = discretizer.discretize(numberOfBins, discretizedDataset, attributeIndex);
+            }
+        }
+
+        return discretizedDataset;
     }
 
 }
