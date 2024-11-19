@@ -127,7 +127,7 @@ public class ID3Utils {
 
     public static String getDominantClass(Collection<Object[]> examples, int labelIndex) {
             // Edge case: if examples is empty, return "Unknown"
-            if (examples.isEmpty()) return "Unknown";
+            if (examples.isEmpty()) return null;
 
             Map<Object, Integer> labelCounts = new HashMap<>();
 
@@ -150,7 +150,7 @@ public class ID3Utils {
 
             // Return String "Unknown" incase dominantLabel has not been assigned a String
             if (dominantLabel == null){
-                return "Unknown";
+                return null;
             } else {
                 return dominantLabel.toString();
             }
@@ -165,7 +165,8 @@ public class ID3Utils {
      * @return the classification accuracy.
      */
     public static double getClassificationAccuracy(DecisionTree decisionTree, Collection<Object[]> validationExamples, int labelIndex) {
-
+        // Übernehmen von der anderen Funktion
+        return 0.0;
     }
 
     public static Map<Object, Collection<Object[]>> partitionData(Collection<Object[]> examples, int attributeIndex) {

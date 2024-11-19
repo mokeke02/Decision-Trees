@@ -72,6 +72,7 @@ public class CrossValidator {
         return trainingData;
     }
 
+    // !--- Entfernen und in getClassificationAccuracy übertragen und aufrufen ---!
     public static double evaluateModel(DecisionTree model, List<Object[]> testData, int labelIndex) {
         int correctPredictions = 0;
 

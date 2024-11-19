@@ -37,7 +37,11 @@ public class XMLWriter {
      * @throws IOException if something goes wrong.
      */
     public static void writeXML(String path, DecisionTree decisionTree) throws IOException {
-
+        try (OutputStream outputStream = new FileOutputStream(path)) {
+            writeXML(outputStream, decisionTree);
+        } catch (IOException ioe) {
+            System.out.println("Something went wrong");
+        }
     }
 
     /**
@@ -47,7 +51,22 @@ public class XMLWriter {
      * @param decisionTree the tree to serialize.
      */
     public static void writeXML(OutputStream outputStream, DecisionTree decisionTree) {
+        Document document = new Document();
 
+        // Create root element
+        Element root = new Element(N_DECISION_TREE);
+        document.setRootElement(root);
+
+        // Add nodes recursively starting from the root of the tree
+        addNode(decisionTree, root);
+
+        // Write XML to the output stream
+        XMLOutputter xmlOutputter = new XMLOutputter(Format.getPrettyFormat());
+        try {
+            xmlOutputter.output(document, outputStream);
+        } catch (IOException e) {
+            e.printStackTrace();
+        }
     }
 
     /**
@@ -57,7 +76,35 @@ public class XMLWriter {
      * @param xmlParentElem the parent element in the XML to append to.
      */
     private static void addNode(DecisionTreeNode decTreeNode, Element xmlParentElem) {
+        if (decTreeNode.getClass() == DecisionTreeLeafNode.class) {
+            DecisionTreeLeafNode leafNode = (DecisionTreeLeafNode) decTreeNode;
 
+            // Create leaf node element
+            Element leafElement = new Element(N_LEAF_NODE);
+            leafElement.setAttribute(A_CLASS, leafNode.getLabelClass());
+
+            // Append leaf element to parent
+            xmlParentElem.addContent(leafElement);
+        } else {
+            // Create decision node element
+            Element nodeElement = new Element(N_NODE);
+            nodeElement.setAttribute(A_ATTRIBUTE, String.valueOf(decTreeNode.getAttributeIndex()));
+
+            // Add child nodes for each branch
+            for (Map.Entry<String, DecisionTreeNode> branch : decTreeNode.getSplits().entrySet()) {
+                Element ifElement = new Element(N_IF);
+                ifElement.setAttribute(A_VALUE, branch.getKey().toString());
+
+                // Recurse for the child node
+                addNode(branch.getValue(), ifElement);
+
+                // Append the "IF" element to the current node
+                nodeElement.addContent(ifElement);
+            }
+
+            // Append the current node element to the parent
+            xmlParentElem.addContent(nodeElement);
+        }
     }
 
 }
