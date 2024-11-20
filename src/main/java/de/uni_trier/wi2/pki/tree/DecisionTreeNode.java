@@ -127,4 +127,17 @@ public class DecisionTreeNode {
         return splits.isEmpty();
     }
 
+    /**
+     * Returns the root node of the tree containing this node.
+     *
+     * @return The root node.
+     */
+    public DecisionTreeNode getRootNode() {
+        DecisionTreeNode node = this;
+        while (node.getParent() != null) {
+            node = node.getParent();
+        }
+        return node;
+    }
+
 }

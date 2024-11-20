@@ -40,7 +40,7 @@ public class XMLWriter {
         try (OutputStream outputStream = new FileOutputStream(path)) {
             writeXML(outputStream, decisionTree);
         } catch (IOException ioe) {
-            System.out.println("Something went wrong");
+            System.out.println("Something went wrong: XML Writer");
         }
     }
 

@@ -37,7 +37,7 @@ public class ID3Utils {
                 return (DecisionTree) createTree(examples, labelIndex, maximumDepth, 1, null);
             } else return null;
         } catch (ClassCastException cce) {
-            System.out.println("Something went wrong");
+            System.out.println("Something went wrong: createTree");
             return null;
         }
     }
@@ -76,24 +76,37 @@ public class ID3Utils {
         // select best attribute
         int bestAttribute = selectEfficientAttribute(examples, labelIndex);
 
-
         // create node for best attribute
-        DecisionTreeNode currentNode = new DecisionTreeNode(parent, examples, bestAttribute);
+        if (parent == null) {
+            DecisionTree currentNode = new DecisionTree(bestAttribute,examples);
+            // split data and create recursive tree
+            Map<Object, Collection<Object[]>> partitions = partitionData(examples, bestAttribute);
+            for (Map.Entry<Object, Collection<Object[]>> entry : partitions.entrySet()) {
+                Object attributeValue = entry.getKey();
+                Collection<Object[]> subset = entry.getValue();
 
+                // create subtree recursively and add it
+                DecisionTreeNode childNode = createTree(subset, labelIndex, maximumDepth, currentDepth + 1, currentNode);
+                currentNode.addSplit(attributeValue.toString(), childNode);
+            }
+            System.out.println("Bitte hier landen");
+            return currentNode;
+        } else {
+            DecisionTreeNode currentNode = new DecisionTreeNode(parent,examples,bestAttribute);
+            currentNode = currentNode.getRootNode();
+            // split data and create recursive tree
+            Map<Object, Collection<Object[]>> partitions = partitionData(examples, bestAttribute);
+            for (Map.Entry<Object, Collection<Object[]>> entry : partitions.entrySet()) {
+                Object attributeValue = entry.getKey();
+                Collection<Object[]> subset = entry.getValue();
 
-        // split data and create recursive tree
-        Map<Object, Collection<Object[]>> partitions = partitionData(examples, bestAttribute);
-        for (Map.Entry<Object, Collection<Object[]>> entry : partitions.entrySet()) {
-            Object attributeValue = entry.getKey();
-            Collection<Object[]> subset = entry.getValue();
-
-
-            // create subtree recursively and add it
-            DecisionTreeNode childNode = createTree(subset, labelIndex, maximumDepth, currentDepth + 1, currentNode);
-            currentNode.addSplit(attributeValue.toString(), childNode);
+                // create subtree recursively and add it
+                DecisionTreeNode childNode = createTree(subset, labelIndex, maximumDepth, currentDepth + 1, currentNode);
+                currentNode.addSplit(attributeValue.toString(), childNode);
+            }
+            System.out.println("Bitte hier landen");
+            return currentNode;
         }
-        System.out.println("Bitte hier landen");
-        return currentNode;
     }
 
     /**

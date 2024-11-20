@@ -28,7 +28,7 @@ public class DecisionTree extends DecisionTreeNode {
         DecisionTreeNode leafNode = getClassificationNode(example);
 
         // Ensure the leafNode is not null and is indeed a leaf node
-        if (leafNode.getClass() == DecisionTreeLeafNode.class) {
+        if (leafNode != null && (leafNode.getClass() == DecisionTreeLeafNode.class)) {
             // Return the label class from the leaf node
             return ((DecisionTreeLeafNode) leafNode).getLabelClass();
         }
