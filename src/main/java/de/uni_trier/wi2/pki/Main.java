@@ -71,7 +71,7 @@ public class Main {
 
         // 6. Entscheidungsbaum speichern
         try {
-            XMLWriter.writeTreeToXML(bestModel, "decision_tree.xml");
+            XMLWriter.writeXML("resources/decision_tree.xml", bestModel);
         } catch (IOException e) {
             e.printStackTrace();
         }

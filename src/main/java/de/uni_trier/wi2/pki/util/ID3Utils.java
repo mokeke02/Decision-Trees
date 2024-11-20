@@ -32,7 +32,14 @@ public class ID3Utils {
      * @return The root node of the decision tree
      */
     public static DecisionTree createTree(Collection<Object[]> examples, int labelIndex, int maximumDepth) {
-        return (DecisionTree) createTree(examples, labelIndex, maximumDepth, 1, null);
+        try {
+            if (createTree(examples, labelIndex, maximumDepth, 1, null).getClass() == DecisionTree.class) {
+                return (DecisionTree) createTree(examples, labelIndex, maximumDepth, 1, null);
+            } else return null;
+        } catch (ClassCastException cce) {
+            System.out.println("Something went wrong");
+            return null;
+        }
     }
 
     private static DecisionTreeNode createTree(Collection<Object[]> examples, int labelIndex, int maximumDepth, int currentDepth, DecisionTreeNode parent) {
@@ -85,7 +92,7 @@ public class ID3Utils {
             DecisionTreeNode childNode = createTree(subset, labelIndex, maximumDepth, currentDepth + 1, currentNode);
             currentNode.addSplit(attributeValue.toString(), childNode);
         }
-
+        System.out.println("Bitte hier landen");
         return currentNode;
     }
 
