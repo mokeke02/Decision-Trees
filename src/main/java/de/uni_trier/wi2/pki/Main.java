@@ -4,6 +4,7 @@ package de.uni_trier.wi2.pki;
 import de.uni_trier.wi2.pki.io.CSVReader;
 import de.uni_trier.wi2.pki.io.XMLWriter;
 import de.uni_trier.wi2.pki.postprocess.CrossValidator;
+import de.uni_trier.wi2.pki.postprocess.ReducedErrorPruner;
 import de.uni_trier.wi2.pki.preprocess.BinningDiscretizer;
 import de.uni_trier.wi2.pki.preprocess.EqualWidthDiscretization;
 import de.uni_trier.wi2.pki.tree.DecisionTree;
@@ -59,13 +60,29 @@ public class Main {
         // 4. Entscheidungsbaum trainieren
         DecisionTree decisionTree = ID3Utils.createTree(dataset, LABEL_ATTR_INDEX, 10);
 
-        // 5. Cross-Validation durchführen
+        // 5.1 Cross-Validation durchführen
         DecisionTree bestModel = CrossValidator.performCrossValidation(
                 dataset,
                 LABEL_ATTR_INDEX,
                 (data, labelIndex) -> ID3Utils.createTree(data, labelIndex, 10),
                 5
         );
+
+        // 5.2 Cross-Validation mit Pruning durchführen
+        DecisionTree bestPrunedModel = CrossValidator.performCrossValidationPruning(
+                dataset, // Der vollständige Datensatz
+                LABEL_ATTR_INDEX, // Index des Label-Attributs
+                (data, labelIndex) -> ID3Utils.createTree(data, labelIndex, 10), // Trainingsfunktion (mit Maximaler Tiefe von 10)
+                (tree, validationData) -> { // Pruning-Funktion
+                    ReducedErrorPruner pruner = new ReducedErrorPruner();
+                    pruner.prune(tree, validationData, LABEL_ATTR_INDEX); // Pruning durchführen
+                    return tree; // Geprunter Baum wird zurückgegeben
+                },
+                5 // Anzahl der Folds
+        );
+
+        //System.out.println("Beste Klassifikationsgüte mit Pruning erreicht.");
+
 
         // 6. Entscheidungsbaum speichern
         try {

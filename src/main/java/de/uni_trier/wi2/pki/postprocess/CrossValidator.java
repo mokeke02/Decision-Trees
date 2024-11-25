@@ -30,8 +30,8 @@ public class CrossValidator {
         for (int i=0; i<numFolds; i++){
             List<Object[]> testData = folds.get(i);
             List<Object[]> trainingData = getTrainingsData(folds, i, numFolds);
-            //DecisionTree model = trainFunction.apply(trainingData, labelAttribute);
-            DecisionTree model = ID3Utils.createTree(trainingData,labelAttribute,10);
+            DecisionTree model = trainFunction.apply(trainingData, labelAttribute);
+            // model = ID3Utils.createTree(trainingData,labelAttribute,10);
 
             // Evaluiere das Modell
             double accuracy = ID3Utils.getClassificationAccuracy(model, testData, labelAttribute);
@@ -71,6 +71,46 @@ public class CrossValidator {
             }
         }
         return trainingData;
+    }
+
+
+
+    public static DecisionTree performCrossValidationPruning(List<Object[]> dataset, int labelAttribute,
+                                                             BiFunction<List<Object[]>, Integer, DecisionTree> trainFunction,
+                                                             BiFunction<DecisionTree, Collection<Object[]>, DecisionTree> pruneFunction,
+                                                             int numFolds) {
+        List<List<Object[]>> folds = createFolds(dataset, numFolds);
+        DecisionTree bestModel = null;
+        double accuracyBestModel = 0;
+
+        for (int i = 0; i < numFolds; i++) {
+            // Split into training and validation sets
+            List<Object[]> testData = folds.get(i);
+            List<Object[]> trainingData = getTrainingsData(folds, i, numFolds);
+
+            // Further split training data into D1 (for training) and D2 (for pruning)
+            int validationSize = (int) (trainingData.size() * 0.2);
+            List<Object[]> validationData = trainingData.subList(0, validationSize);
+            List<Object[]> trainData = trainingData.subList(validationSize, trainingData.size());
+
+            // Train the model on D1
+            DecisionTree model = trainFunction.apply(trainData, labelAttribute);
+
+            // Prune the model using D2
+            DecisionTree prunedModel = pruneFunction.apply(model, validationData);
+
+            // Evaluate the pruned model on the test data
+            double accuracy = ID3Utils.getClassificationAccuracy(prunedModel, testData, labelAttribute);
+
+            // Save the best model
+            if (accuracy > accuracyBestModel) {
+                accuracyBestModel = accuracy;
+                bestModel = prunedModel;
+            }
+        }
+
+        System.out.println("Classification accuracy of best pruned model: " + accuracyBestModel);
+        return bestModel;
     }
 
 //
