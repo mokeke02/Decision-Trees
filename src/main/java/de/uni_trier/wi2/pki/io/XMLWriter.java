@@ -58,7 +58,12 @@ public class XMLWriter {
         document.setRootElement(root);
 
         // Add nodes recursively starting from the root of the tree
-        addNode(decisionTree, root);
+        if (decisionTree != null) {
+            addNode(decisionTree, root);
+            System.out.println("Decision Tree successfully trained and saved.");
+        } else {
+            System.out.println("Cannot write XML File with empty DecisionTree");
+        }
 
         // Write XML to the output stream
         XMLOutputter xmlOutputter = new XMLOutputter(Format.getPrettyFormat());

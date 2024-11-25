@@ -29,6 +29,7 @@ public class EqualWidthDiscretization extends BinningDiscretizer {
 
         for (Object[] example : examples) {
             double value = Double.parseDouble(example[attributeId].toString());
+
             if (value < min) min = value;
             if (value > max) max = value;
         }

@@ -15,6 +15,7 @@ import java.io.IOException;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
+import java.util.function.BiFunction;
 
 public class Main {
 
@@ -59,13 +60,13 @@ public class Main {
         List<Object[]> dataset = preprocessDataset(parsedDataset, attrIsContinuous, 5);
 
         // 4. Entscheidungsbaum trainieren
-        DecisionTree decisionTree = ID3Utils.createTree(dataset, LABEL_ATTR_INDEX);
+        DecisionTree decisionTree = ID3Utils.createTree(dataset, LABEL_ATTR_INDEX,10);
 
         // 5. Cross-Validation durchführen
         DecisionTree bestModel = CrossValidator.performCrossValidation(
                 dataset,
                 LABEL_ATTR_INDEX,
-                (data, labelIndex) -> ID3Utils.createTree(data, labelIndex),
+                (data, labelIndex) -> ID3Utils.createTree(data, labelIndex, 10),
                 5
         );
 
@@ -76,7 +77,6 @@ public class Main {
             e.printStackTrace();
         }
 
-        System.out.println("Decision Tree successfully trained and saved.");
     }
 
     public static List<Object[]> preprocessDataset(List<Object[]> dataset, List<Boolean> attrIsContinuous, int numberOfBins) {
