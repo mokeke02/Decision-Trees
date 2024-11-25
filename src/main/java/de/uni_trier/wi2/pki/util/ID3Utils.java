@@ -43,91 +43,65 @@ public class ID3Utils {
     }
 
     private static DecisionTreeNode createTree(Collection<Object[]> examples, int labelIndex, int maximumDepth, int currentDepth, DecisionTreeNode parent) {
-        // Create a stack to simulate recursion
-        Stack<TreeNodeTask> stack = new Stack<>();
-        stack.push(new TreeNodeTask(examples, labelIndex, maximumDepth, currentDepth, parent));
+        // Basisfall 1: Keine Beispiele
+        if (examples.isEmpty()) {
+            String dominantClass = getDominantClass(parent.getElements(), labelIndex);
+            return new DecisionTreeLeafNode(parent, examples, dominantClass);
+        }
 
-        DecisionTreeNode rootNode = null;
+        // Basisfall 2: Alle Beispiele haben dieselbe Klasse
+        Iterator<Object[]> iterator = examples.iterator();
+        String firstLabel = (String) iterator.next()[labelIndex];
+        boolean allSameClass = true;
 
-        while (!stack.isEmpty()) {
-            TreeNodeTask task = stack.pop();
-            examples = task.examples;
-            labelIndex = task.labelIndex;
-            maximumDepth = task.maximumDepth;
-            currentDepth = task.currentDepth;
-            parent = task.parent;
-
-            // case 1: no examples
-            if (examples.isEmpty()) {
-                String dominantClass = getDominantClass(parent.getElements(), labelIndex);
-                rootNode = new DecisionTreeLeafNode(parent, examples, dominantClass);
-                continue;
+        while (iterator.hasNext()) {
+            Object[] example = iterator.next();
+            if (!example[labelIndex].equals(firstLabel)) {
+                allSameClass = false;
+                break;
             }
+        }
 
-            // case 2: all examples with same class
-            Iterator<Object[]> iterator = examples.iterator();
-            String firstLabel = (String) iterator.next()[labelIndex];
-            boolean allSameClass = true;
+        if (allSameClass) {
+            return new DecisionTreeLeafNode(parent, examples, firstLabel);
+        }
 
-            while (iterator.hasNext()) {
-                Object[] example = iterator.next();
-                if (!example[labelIndex].equals(firstLabel)) {
-                    allSameClass = false;
-                    break;
-                }
-            }
+        // Basisfall 3: Maximale Tiefe erreicht
+        if (maximumDepth != -1 && currentDepth >= maximumDepth) {
+            String dominantClass = getDominantClass(examples, labelIndex);
+            return new DecisionTreeLeafNode(parent, examples, dominantClass);
+        }
 
-            if (allSameClass) {
-                rootNode = new DecisionTreeLeafNode(parent, examples, firstLabel);
-                continue;
-            }
+        // Wähle das beste Attribut basierend auf Informationsgewinn
+        int bestAttribute = selectEfficientAttribute(examples, labelIndex);
 
-            // case 3: max depth reached
-            if (maximumDepth != -1 && currentDepth >= maximumDepth) {
+        // Erstelle neuen Knoten
+        DecisionTreeNode currentNode;
+        if (parent == null) {
+            currentNode = new DecisionTree(bestAttribute, examples); // Root-Knoten
+        } else {
+            currentNode = new DecisionTreeNode(parent, examples, bestAttribute);
+        }
+
+        // Partitioniere die Daten
+        Map<Object, Collection<Object[]>> partitions = partitionData(examples, bestAttribute);
+
+        for (Map.Entry<Object, Collection<Object[]>> entry : partitions.entrySet()) {
+            Object attributeValue = entry.getKey();
+            Collection<Object[]> subset = entry.getValue();
+
+            // Basisfall: Leere Partition → Dominante Klasse als Blatt
+            if (subset.isEmpty()) {
                 String dominantClass = getDominantClass(examples, labelIndex);
-                rootNode = new DecisionTreeLeafNode(parent, examples, dominantClass);
-                continue;
-            }
-
-            // select best attribute
-            int bestAttribute = selectEfficientAttribute(examples, labelIndex);
-
-            // create node for best attribute
-            DecisionTreeNode currentNode = new DecisionTreeNode(parent, examples, bestAttribute);
-
-            // split data and create tree iteratively to avoid deep recursion
-            Map<Object, Collection<Object[]>> partitions = partitionData(examples, bestAttribute);
-            for (Map.Entry<Object, Collection<Object[]>> entry : partitions.entrySet()) {
-                Object attributeValue = entry.getKey();
-                Collection<Object[]> subset = entry.getValue();
-
-                // Push the task onto the stack for the child node
-                stack.push(new TreeNodeTask(subset, labelIndex, maximumDepth, currentDepth + 1, currentNode));
-
-                currentNode.addSplit(attributeValue.toString(), rootNode);
+                currentNode.addSplit(attributeValue.toString(), new DecisionTreeLeafNode(currentNode, subset, dominantClass));
+            } else {
+                // Rekursiver Aufruf für Unterbäume
+                DecisionTreeNode childNode = createTree(subset, labelIndex, maximumDepth, currentDepth + 1, currentNode);
+                currentNode.addSplit(attributeValue.toString(), childNode);
             }
         }
 
-        return rootNode;
-    }
-
-    /**
-     * Helper class to simulate the recursive call stack
-     */
-    private static class TreeNodeTask {
-        Collection<Object[]> examples;
-        int labelIndex;
-        int maximumDepth;
-        int currentDepth;
-        DecisionTreeNode parent;
-
-        TreeNodeTask(Collection<Object[]> examples, int labelIndex, int maximumDepth, int currentDepth, DecisionTreeNode parent) {
-            this.examples = examples;
-            this.labelIndex = labelIndex;
-            this.maximumDepth = maximumDepth;
-            this.currentDepth = currentDepth;
-            this.parent = parent;
-        }
+        return currentNode;
     }
 
     /**
@@ -190,7 +164,7 @@ public class ID3Utils {
             }
         }
 
-        // Return String "Unknown" in case dominantLabel has not been assigned a String
+        // Return String "Unknown" incase dominantLabel has not been assigned a String
         if (dominantLabel == null){
             return "Unknown";
         } else {
@@ -210,20 +184,20 @@ public class ID3Utils {
         int correctPredictions = 0;
 
         for (Object[] example : validationExamples) {
-            // Get the actual label from the example
+            // Hole das tatsächliche Label aus dem Beispiel
             String actualLabel = (String) example[labelIndex];
 
-            // Make a prediction with the model
+            // Lasse das Modell eine Vorhersage für das Beispiel treffen
             String predictedLabel = decisionTree.predict(example);
 
-            // Check if the prediction was correct
+            // Überprüfe, ob die Vorhersage korrekt war
             if (actualLabel.equals(predictedLabel)) {
                 correctPredictions++;
             }
         }
 
-        // Calculate and return the accuracy
-        return (double) correctPredictions / validationExamples.size();
+        // Berechne und gebe die Genauigkeit zurück
+        return (double) correctPredictions / validationExamples.size(); //
     }
 
     public static Map<Object, Collection<Object[]>> partitionData(Collection<Object[]> examples, int attributeIndex) {
@@ -232,12 +206,12 @@ public class ID3Utils {
         for (Object[] example : examples) {
             Object attributeValue = example[attributeIndex];
 
-            // Check if the key is already present, if not, add it
+            // Überprüfen, ob der Schlüssel vorhanden ist, und falls nicht, hinzufügen
             if (!partitions.containsKey(attributeValue)) {
                 partitions.put(attributeValue, new ArrayList<>());
             }
 
-            // Add the example to the corresponding list
+            // Beispiel zur entsprechenden Liste hinzufügen
             partitions.get(attributeValue).add(example);
         }
 

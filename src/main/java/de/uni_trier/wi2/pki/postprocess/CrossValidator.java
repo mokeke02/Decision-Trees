@@ -30,7 +30,8 @@ public class CrossValidator {
         for (int i=0; i<numFolds; i++){
             List<Object[]> testData = folds.get(i);
             List<Object[]> trainingData = getTrainingsData(folds, i, numFolds);
-            DecisionTree model = trainFunction.apply(trainingData, labelAttribute);
+            //DecisionTree model = trainFunction.apply(trainingData, labelAttribute);
+            DecisionTree model = ID3Utils.createTree(trainingData,labelAttribute,10);
 
             // Evaluiere das Modell
             double accuracy = ID3Utils.getClassificationAccuracy(model, testData, labelAttribute);

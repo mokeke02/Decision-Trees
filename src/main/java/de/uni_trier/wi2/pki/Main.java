@@ -4,18 +4,15 @@ package de.uni_trier.wi2.pki;
 import de.uni_trier.wi2.pki.io.CSVReader;
 import de.uni_trier.wi2.pki.io.XMLWriter;
 import de.uni_trier.wi2.pki.postprocess.CrossValidator;
-import de.uni_trier.wi2.pki.postprocess.ReducedErrorPruner;
 import de.uni_trier.wi2.pki.preprocess.BinningDiscretizer;
 import de.uni_trier.wi2.pki.preprocess.EqualWidthDiscretization;
 import de.uni_trier.wi2.pki.tree.DecisionTree;
-import de.uni_trier.wi2.pki.util.EntropyUtils;
 import de.uni_trier.wi2.pki.util.ID3Utils;
 
 import java.io.IOException;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
-import java.util.function.BiFunction;
 
 public class Main {
 
@@ -57,10 +54,10 @@ public class Main {
         }
 
         // 3. Daten vorbereiten (optional diskretisieren)
-        List<Object[]> dataset = preprocessDataset(parsedDataset, attrIsContinuous, 5);
+        List<Object[]> dataset = discretizeDataset(parsedDataset, attrIsContinuous, 5);
 
         // 4. Entscheidungsbaum trainieren
-        DecisionTree decisionTree = ID3Utils.createTree(dataset, LABEL_ATTR_INDEX,10);
+        DecisionTree decisionTree = ID3Utils.createTree(dataset, LABEL_ATTR_INDEX, 10);
 
         // 5. Cross-Validation durchführen
         DecisionTree bestModel = CrossValidator.performCrossValidation(
@@ -79,7 +76,7 @@ public class Main {
 
     }
 
-    public static List<Object[]> preprocessDataset(List<Object[]> dataset, List<Boolean> attrIsContinuous, int numberOfBins) {
+    public static List<Object[]> discretizeDataset(List<Object[]> dataset, List<Boolean> attrIsContinuous, int numberOfBins) {
         // Erstelle eine neue Liste, die den diskretisierten Datensatz speichern wird
         List<Object[]> discretizedDataset = new ArrayList<>(dataset);
 
