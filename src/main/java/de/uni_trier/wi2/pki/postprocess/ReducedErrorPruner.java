@@ -7,7 +7,9 @@ import de.uni_trier.wi2.pki.util.ID3Utils;
 
 import java.util.ArrayList;
 import java.util.Collection;
+import java.util.HashMap;
 import java.util.List;
+
 
 /**
  * Prunes a trained decision tree in a post-pruning way.
@@ -47,62 +49,49 @@ public class ReducedErrorPruner {
      * @param labelAttributeIndex     the label attribute index
      */
     private void pruneTree(DecisionTreeNode currentDecisionTreeNode, Collection<Object[]> validationExamples, int labelAttributeIndex) {
+        // Basisfall: Wenn der Knoten ein Blatt ist, nichts tun
         if (currentDecisionTreeNode.isLeafNode()) {
-            return; // No need to prune further if it's already a leaf node
+            return;
         }
 
-        // Recursively prune child nodes first (post-order traversal)
+        // Traverse rekursiv alle Kindknoten
         for (DecisionTreeNode child : currentDecisionTreeNode.getSplits().values()) {
             pruneTree(child, validationExamples, labelAttributeIndex);
         }
 
-        // Attempt to prune this node
-        DecisionTreeLeafNode prunedNode = createLeafNode(currentDecisionTreeNode, labelAttributeIndex);
-        DecisionTreeNode originalNode = currentDecisionTreeNode.getRootNode(); // Assuming access to root
+        // Prüfe, ob der aktuelle Knoten geprunt werden kann
+        pruneCurrentNode(currentDecisionTreeNode, validationExamples, labelAttributeIndex);
 
-        // Replace current node with the pruned node temporarily
-        replaceNode(currentDecisionTreeNode, prunedNode);
+    }
 
-        // Calculate the classification accuracy after pruning
-        double newAccuracy = ID3Utils.getClassificationAccuracy(this.decisionTree, validationExamples, labelAttributeIndex);
+    private void pruneCurrentNode(DecisionTreeNode currentNode, Collection<Object[]> validationExamples, int labelAttributeIndex) {
+        // Speichere die ursprünglichen Kinder
+        HashMap<String, DecisionTreeNode> originalSplits = new HashMap<>(currentNode.getSplits());
 
-        if (newAccuracy < classificationAccuracy) {
-            // If the accuracy decreases, restore the original node
-            replaceNode(prunedNode, originalNode);
+        // Erstelle eine geprunte Variante (LeafNode) mit der dominanten Klasse
+        String dominantClass = ID3Utils.getDominantClass(currentNode.getElements(), labelAttributeIndex);
+        DecisionTreeLeafNode prunedNode = new DecisionTreeLeafNode(currentNode.getParent(), currentNode.getElements(), dominantClass);
+
+        // Temporär den Knoten durch die geprunte Variante ersetzen
+        currentNode.getSplits().clear(); // Entferne alle Kinder
+        currentNode.addSplit("pruned", prunedNode); // Füge den Blattknoten hinzu
+
+        // Berechne die Klassifikationsgüte der geprunten Variante
+        double prunedAccuracy = ID3Utils.getClassificationAccuracy(this.decisionTree, validationExamples, labelAttributeIndex);
+
+        // Vergleiche Klassifikationsgüten
+        if (prunedAccuracy >= this.classificationAccuracy) {
+            // Übernehme das Pruning
+            this.classificationAccuracy = prunedAccuracy;
         } else {
-            // Otherwise, keep the pruned version and update the accuracy
-            classificationAccuracy = newAccuracy;
+            // Rückgängig machen, falls die geprunte Variante schlechter ist
+            currentNode.getSplits().clear();
+            currentNode.getSplits().putAll(originalSplits); // Wiederherstellen der ursprünglichen Kinder
         }
     }
 
-    /**
-     * Creates a leaf node by determining the majority class label for the examples passing through this node.
-     *
-     * @param node              The node to prune.
-     * @param labelAttributeId  The label attribute index.
-     * @return A new leaf node.
-     */
-    private DecisionTreeLeafNode createLeafNode(DecisionTreeNode node, int labelAttributeId) {
-        String majorityLabel = ID3Utils.getDominantClass(node.getElements(), labelAttributeId);
-        return new DecisionTreeLeafNode(node.getParent(), node.getElements(), majorityLabel);
-    }
 
-    /**
-     * Replaces one node with another in the tree.
-     *
-     * @param oldNode The node to be replaced.
-     * @param newNode The node to replace with.
-     */
-    private void replaceNode(DecisionTreeNode oldNode, DecisionTreeNode newNode) {
-        if (oldNode.getParent() != null) {
-            DecisionTreeNode parent = oldNode.getParent();
-            for (String key : parent.getSplits().keySet()) {
-                if (parent.getSplits().get(key) == oldNode) {
-                    parent.getSplits().put(key, newNode);
-                    break;
-                }
-            }
-        }
-    }
+
+
 
 }
