@@ -20,44 +20,36 @@ public class EqualWidthDiscretization extends BinningDiscretizer {
      * @return the list of discretized examples.
      */
     public List<Object[]> discretize(int numberOfBins, List<Object[]> examples, int attributeId) {
-
         List<Object[]> result = new ArrayList<>();
 
-        // Step 1: Find the minimum and maximum values for the specified attribute
-        double min = Double.MAX_VALUE;
-        double max = Double.MIN_VALUE;
+        // Step 1: Find the smallest and largest values of the specified attribute
+        double min = determineMin(examples, attributeId);
+        double max = determineMax(examples, attributeId);
 
-        for (Object[] example : examples) {
-            double value = Double.parseDouble(example[attributeId].toString());
-
-            if (value < min) min = value;
-            if (value > max) max = value;
-        }
-
-        // Step 2: Calculate the width of each bin based on the range and number of bins
+        // Step 2: Calculate the width of each bin
         double binWidth = (max - min) / numberOfBins;
 
-        // Step 3: Assign each example's attribute value to a bin
+        // Step 3: Assign each example to a bin based on its attribute value
         for (Object[] example : examples) {
 
-            // Clone the example to avoid modifying the original data
+            // Copy the example to avoid modifying the original
             Object[] discretizedExample = example.clone();
 
-            // Get the attribute value for binning
+            // Get the current value of the attribute
             double value = Double.parseDouble(example[attributeId].toString());
 
-            // Calculate the bin index for this value
+            // Determine which bin the value belongs to
             int binIndex = (int) ((value - min) / binWidth);
 
-            // Handle edge case where value == max to avoid an out-of-range index
+            // Ensure the maximum value goes into the last bin
             if (binIndex == numberOfBins) {
                 binIndex = numberOfBins - 1;
             }
 
-            // Replace the original attribute value with the calculated bin index
+            // Set the bin index as the new value for the attribute
             discretizedExample[attributeId] = String.valueOf(binIndex);
 
-            // Add the discretized example to the output list
+            // Add the discretized example to the result list
             result.add(discretizedExample);
         }
 
@@ -65,5 +57,25 @@ public class EqualWidthDiscretization extends BinningDiscretizer {
         return result;
     }
 
+    // Finds the smallest value for the specified attribute
+    public double determineMin(List<Object[]> examples, int attributeId) {
+        double min = Double.MAX_VALUE;
 
+        for (Object[] example : examples) {
+            double value = Double.parseDouble(example[attributeId].toString());
+            if (value < min) min = value;
+        }
+        return min;
+    }
+
+    // Finds the largest value for the specified attribute
+    public double determineMax(List<Object[]> examples, int attributeId) {
+        double max = Double.MIN_VALUE;
+
+        for (Object[] example : examples) {
+            double value = Double.parseDouble(example[attributeId].toString());
+            if (value > max) max = value;
+        }
+        return max;
+    }
 }

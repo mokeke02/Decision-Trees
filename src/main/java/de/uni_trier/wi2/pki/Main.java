@@ -6,7 +6,9 @@ import de.uni_trier.wi2.pki.io.XMLWriter;
 import de.uni_trier.wi2.pki.postprocess.CrossValidator;
 import de.uni_trier.wi2.pki.postprocess.ReducedErrorPruner;
 import de.uni_trier.wi2.pki.preprocess.BinningDiscretizer;
+import de.uni_trier.wi2.pki.preprocess.EqualFrequencyDiscretization;
 import de.uni_trier.wi2.pki.preprocess.EqualWidthDiscretization;
+import de.uni_trier.wi2.pki.preprocess.KMeansDiscretizer;
 import de.uni_trier.wi2.pki.tree.DecisionTree;
 import de.uni_trier.wi2.pki.util.ID3Utils;
 
@@ -47,7 +49,6 @@ public class Main {
         // Train model, evaluate model, write XML, ...
 
 
-
         // 2. Konvertiere in Object[]-Format
         List<Object[]> parsedDataset = new ArrayList<>();
         for (String[] line : Objects.requireNonNull(parsedLines)) {
@@ -57,15 +58,12 @@ public class Main {
         // 3. Daten vorbereiten (optional diskretisieren)
         List<Object[]> dataset = discretizeDataset(parsedDataset, attrIsContinuous, 5);
 
-        // 4. Entscheidungsbaum trainieren
-        DecisionTree decisionTree = ID3Utils.createTree(dataset, LABEL_ATTR_INDEX, 10);
-
         // 5.1 Cross-Validation durchführen
         DecisionTree bestModel = CrossValidator.performCrossValidation(
                 dataset,
                 LABEL_ATTR_INDEX,
                 (data, labelIndex) -> ID3Utils.createTree(data, labelIndex, 10),
-                5
+                10
         );
 
         // 5.2 Cross-Validation mit Pruning durchführen
@@ -78,11 +76,8 @@ public class Main {
                     pruner.prune(tree, validationData, LABEL_ATTR_INDEX); // Pruning durchführen
                     return tree; // Geprunter Baum wird zurückgegeben
                 },
-                5 // Anzahl der Folds
+                10// Anzahl der Folds
         );
-
-        //System.out.println("Beste Klassifikationsgüte mit Pruning erreicht.");
-
 
         // 6. Entscheidungsbaum speichern
         try {
@@ -94,20 +89,20 @@ public class Main {
     }
 
     public static List<Object[]> discretizeDataset(List<Object[]> dataset, List<Boolean> attrIsContinuous, int numberOfBins) {
-        // Erstelle eine neue Liste, die den diskretisierten Datensatz speichern wird
+        // Create a new list to store the discretized dataset
         List<Object[]> discretizedDataset = new ArrayList<>(dataset);
 
-        // Iteriere über alle Attribute
+        // Iterate over all attributes
         for (int attributeIndex = 0; attributeIndex < attrIsContinuous.size(); attributeIndex++) {
-            // Prüfe, ob das aktuelle Attribut kontinuierlich ist
+            // Check if the current attribute is continuous
             if (attrIsContinuous.get(attributeIndex)) {
-                // Diskretisiere das Attribut
-                BinningDiscretizer discretizer = new EqualWidthDiscretization(); // Oder ein anderer Diskretisierer
+                // Discretize the attribute
+                BinningDiscretizer discretizer = new EqualWidthDiscretization();
                 discretizedDataset = discretizer.discretize(numberOfBins, discretizedDataset, attributeIndex);
             }
-        } //
+        }
 
+        // Return the discretized dataset
         return discretizedDataset;
     }
-
 }

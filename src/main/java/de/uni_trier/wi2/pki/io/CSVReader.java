@@ -21,11 +21,9 @@ public class CSVReader {
      * @throws IOException if something goes wrong. Exception should be handled at the calling function.
      */
     public static List<String[]> readCsvToArray(String relativePath, String delimiter, boolean ignoreHeader) throws IOException {
-
         // Initialize a list to store parsed lines as arrays of values
         List<String[]> parsedLines = new ArrayList<>();
 
-        // Open the file using BufferedReader for efficient reading
         try (BufferedReader br = new BufferedReader(new FileReader(relativePath))) {
             String line;
             boolean isFirstLine = true;
@@ -33,24 +31,23 @@ public class CSVReader {
             // Read each line until the end of the file
             while ((line = br.readLine()) != null) {
 
-                // Skip the first line if it is a header and ignoreHeader is true
+                // Skip first line if it's a header and ignoreHeader is true
                 if (isFirstLine && ignoreHeader) {
-                    isFirstLine = false; // mark header as processed
+                    isFirstLine = false;
                     continue;
                 }
 
-                // Split the line by the specified delimiter and store values in an array
+                // Split the line by the given delimiter and store values in an array
                 String[] values = line.split(delimiter);
 
                 // Add the array of values to the parsedLines list
                 parsedLines.add(values);
 
-                // Mark that the first line is processed
+                // First iteration is over so assign false to first line variable
                 isFirstLine = false;
             }
         }
         // Return the list of parsed lines
         return parsedLines;
     }
-
 }

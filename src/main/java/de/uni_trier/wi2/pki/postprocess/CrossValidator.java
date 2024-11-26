@@ -33,7 +33,7 @@ public class CrossValidator {
             DecisionTree model = trainFunction.apply(trainingData, labelAttribute);
             // model = ID3Utils.createTree(trainingData,labelAttribute,10);
 
-            // Evaluiere das Modell
+            // Evaluate the model
             double accuracy = ID3Utils.getClassificationAccuracy(model, testData, labelAttribute);
             if (accuracy > accuracyBestModel) {
                 accuracyBestModel = accuracy;
@@ -54,9 +54,9 @@ public class CrossValidator {
 
         List<List<Object[]>> folds = new ArrayList<>();
         for (int i = 0; i < numFolds; i++) {
-            folds.add(new ArrayList<>()); // Initialisiere jeden Fold als leere Liste
+            folds.add(new ArrayList<>());
         }
-        // Verteile die Daten auf die Folds
+        // Distribute the data to the bins
         for (int i = 0; i < shuffledDataset.size(); i++) {
             folds.get(i % numFolds).add(shuffledDataset.get(i));
         }
@@ -112,8 +112,4 @@ public class CrossValidator {
         System.out.println("Classification accuracy of best pruned model: " + accuracyBestModel);
         return bestModel;
     }
-
-//
-
-
 }

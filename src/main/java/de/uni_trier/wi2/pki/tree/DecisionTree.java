@@ -23,19 +23,18 @@ public class DecisionTree extends DecisionTreeNode {
      * @return the predicted class as a string
      */
     public String predict(Object[] example) {
-
-        // Traverse the tree to find the classification node (leaf node)
+        // Traverse the tree to find the leaf node for classification
         DecisionTreeNode leafNode = getClassificationNode(example);
 
-        // Ensure the leafNode is not null and is indeed a leaf node
-        if (leafNode != null && (leafNode.getClass() == DecisionTreeLeafNode.class)) {
-            // Return the label class from the leaf node
+        // Return the class label if it's a valid leaf node
+        if (leafNode instanceof DecisionTreeLeafNode) {
             return ((DecisionTreeLeafNode) leafNode).getLabelClass();
         }
 
-        // Handle cases where classification fails
+        // Return null if prediction can't be made
         return null;
     }
+
 
     /**
      * Predict the class of multiple examples.
@@ -53,5 +52,4 @@ public class DecisionTree extends DecisionTreeNode {
 
         return results;
     }
-
 }

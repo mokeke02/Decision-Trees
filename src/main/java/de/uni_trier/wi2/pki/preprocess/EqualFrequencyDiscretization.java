@@ -16,63 +16,80 @@ public class EqualFrequencyDiscretization extends BinningDiscretizer {
      * @return the list of discretized examples.
      */
     public List<Object[]> discretize(int numberOfBins, List<Object[]> examples, int attributeId) {
+        // Get min and max values for the specified attribute
+        double min = determineMin(examples, attributeId);
+        double max = determineMax(examples, attributeId);
 
-        List<Object[]> result = new ArrayList<>();
+        // Extract and sort the attribute values
+        List<Double> attributeValues = extractAndSort(examples, attributeId);
 
-        // Step 1: Determine the minimum and maximum values for the specified attribute
+        // Group the sorted values into bins and assign the bin index to the examples
+        return assignBins(examples, attributeId, attributeValues, numberOfBins);
+    }
+
+    // Finds the smallest value for the specified attribute
+    public double determineMin(List<Object[]> examples, int attributeId) {
         double min = Double.MAX_VALUE;
+
+        for (Object[] example : examples) {
+            double value = Double.parseDouble(example[attributeId].toString());
+            if (value < min) min = value;
+        }
+        return min;
+    }
+
+    // Finds the largest value for the specified attribute
+    public double determineMax(List<Object[]> examples, int attributeId) {
         double max = Double.MIN_VALUE;
 
         for (Object[] example : examples) {
-            double value = ((Number) example[attributeId]).doubleValue();
-            if (value < min) min = value;
+            double value = Double.parseDouble(example[attributeId].toString());
             if (value > max) max = value;
         }
+        return max;
+    }
 
-        // Step 2: Extract and sort all values of the specified attribute
+    // Extracts and sorts attribute values in ascending order
+    public List<Double> extractAndSort(List<Object[]> examples, int attributeId) {
         List<Double> attributeValues = new ArrayList<>();
         for (Object[] example : examples) {
             attributeValues.add(((Number) example[attributeId]).doubleValue());
         }
         Collections.sort(attributeValues);
+        return attributeValues;
+    }
 
-        // Calculate bin size based on the total number of values and requested number of bins
+    // Assigns each example to a bin based on the attribute values
+    public List<Object[]> assignBins(List<Object[]> examples, int attributeId, List<Double> attributeValues, int numberOfBins) {
+        List<Object[]> result = new ArrayList<>();
         int binSize = attributeValues.size() / numberOfBins;
 
-        int binIndex = 0; // Initialize to first bin
-        int currentCount = 0; // Track number of values assigned to the current bin
+        int binIndex = 0;
+        int currentCount = 0;
 
-        // Step 3: Iterate over sorted attribute values, assigning them to bins
         for (int i = 0; i < attributeValues.size(); i++) {
             double value = attributeValues.get(i);
 
-            // Move to the next bin once binSize values have been assigned to the current bin
+            // Move to next bin if current one is full
             if (currentCount >= binSize && binIndex < numberOfBins - 1) {
                 binIndex++;
-                currentCount = 0; // Reset count for the new bin
+                currentCount = 0;
             }
 
-            // Find and clone the original example with the current value
+            // Find the example corresponding to the current value
             for (Object[] example : examples) {
                 double exampleValue = ((Number) example[attributeId]).doubleValue();
                 if (exampleValue == value) {
-                    // Clone the example to avoid modifying the original
                     Object[] clonedExample = example.clone();
-
-                    // Assign the current bin index to the attribute in the cloned example
                     clonedExample[attributeId] = binIndex;
-
-                    // Add the modified example to the result list
                     result.add(clonedExample);
-
-                    break; // Stop searching for this value once added
+                    break; // Stop once the value is found
                 }
             }
 
-            currentCount++; // Increment count for values in the current bin
+            currentCount++;
         }
 
         return result;
     }
-
 }

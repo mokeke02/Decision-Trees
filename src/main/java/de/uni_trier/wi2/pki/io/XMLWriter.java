@@ -111,5 +111,4 @@ public class XMLWriter {
             xmlParentElem.addContent(nodeElement);
         }
     }
-
 }
